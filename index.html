@@ -370,7 +370,7 @@
       <li><span class="how-icon">✨</span><div><strong>Collect glowing Knowledge Orbs</strong> — each one teaches you a cool fact from Maths, Science, Geography or English. Collecting one scores <strong>+10 points</strong>.</div></li>
       <li><span class="how-icon">🚨</span><div><strong>Dodge red Hazard Blobs</strong> — roaming errors and bad ideas! Touching one costs a <strong>❤️ life</strong>.</div></li>
       <li><span class="how-icon">🚪</span><div>Collect <strong>ALL orbs</strong> to unlock the <strong>Exit Door</strong> and escape the classroom!</div></li>
-      <li><span class="how-icon">⏱️</span><div>Each room has a <strong>30-second timer</strong>. Run out and you lose a life and the round ends.</div></li>
+      <li><span class="how-icon">⏱️</span><div>Each room has a <strong>15-second timer</strong>. Run out and you lose a life and the round ends.</div></li>
       <li><span class="how-icon">🏫</span><div>Survive <strong>10 classrooms</strong>. Each gets faster and more hazardous!</div></li>
     </ul>
     <hr class="how-divider">
@@ -819,9 +819,11 @@ function pickFact() {
 }
 
 function startRound() {
+  clearInterval(timerInterval);
+  cancelAnimationFrame(animFrame);
   const r = state.round;
   const HUDH = 56;
-  state.timer = 30;
+  state.timer = 15;
   state.orbsCollected = 0;
   state.roundScore = 0;
   state.roundFacts = [];
@@ -857,6 +859,11 @@ function startRound() {
   // player start
   player.x = 100; player.y = H / 2;
   player.targetX = 100; player.targetY = H / 2;
+  state.invincible = true;
+
+setTimeout(() => {
+  state.invincible = false;
+}, 2000);
 
   updateHUD();
   updateLivesHUD();
@@ -874,17 +881,28 @@ function spawnHazard() {
   const speed = 1.2 + r * 0.22 + Math.random() * 0.8;
   const angle = Math.random() * Math.PI * 2;
   const HUDH = 56;
+
+  let x, y;
+  let safeDistance = 180; // minimum distance from player start
+
+  do {
+    x = 60 + Math.random() * (W - 120);
+    y = HUDH + 60 + Math.random() * (H - HUDH - 120);
+  }
+  while (
+    Math.hypot(x - 100, y - H / 2) < safeDistance
+  );
+
   hazards.push({
-    x: 60 + Math.random() * (W - 120),
-    y: HUDH + 60 + Math.random() * (H - HUDH - 120),
+    x,
+    y,
     r: 18 + Math.random() * 8,
     vx: Math.cos(angle) * speed,
     vy: Math.sin(angle) * speed,
     wobble: Math.random() * Math.PI * 2,
-    type: Math.floor(Math.random() * 4), // 0=error blob,1=distraction,2=noise,3=bug
+    type: Math.floor(Math.random() * 4),
   });
 }
-
 /* ══════════════════════════════════════
    TIMER
 ══════════════════════════════════════ */
@@ -1204,7 +1222,7 @@ function showRoundOverlay(success, failReason='') {
   clearInterval(timerInterval);
   document.getElementById('factPopup').classList.remove('show');
 
-  const timePct = state.timer / 30;
+  const timePct = state.timer / 15;
   const stars = success ? calcStars(state.roundScore, timePct) : 0;
   const starStr = ['','⭐','⭐⭐','⭐⭐⭐'][stars] || '☆';
 
