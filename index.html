@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Escape 🔬</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy:   #0D1B2A;
+    --dark:   #1A2B3C;
+    --panel:  #162232;
+    --blue:   #1E90FF;
+    --cyan:   #00D4FF;
+    --yellow: #FFD93D;
+    --green:  #3DFF8F;
+    --red:    #FF4D6D;
+    --purple: #B06EFF;
+    --orange: #FF8C42;
+    --white:  #F0F4FF;
+    --muted:  #7A9BB5;
+  }
+
+  body {
+    background: var(--navy);
+    font-family: 'Nunito', sans-serif;
+    color: var(--white);
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ── SCREENS ── */
+  .screen { display: none; width: 100vw; height: 100vh; position: absolute; top: 0; left: 0; }
+  .screen.active { display: flex; align-items: center; justify-content: center; }
+
+  /* ── START SCREEN ── */
+  #startScreen {
+    flex-direction: column;
+    background: radial-gradient(ellipse at 50% 40%, #1a3a5c 0%, #0D1B2A 70%);
+    overflow: hidden;
+  }
+  .stars-bg { position: absolute; inset: 0; pointer-events: none; }
+  .star-dot {
+    position: absolute;
+    border-radius: 50%;
+    background: white;
+    animation: twinkle 3s infinite alternate;
+  }
+  @keyframes twinkle { from { opacity: 0.2; } to { opacity: 1; } }
+
+  .start-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+  }
+  .game-logo {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(3rem, 8vw, 5.5rem);
+    background: linear-gradient(135deg, var(--cyan), var(--yellow));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 30px rgba(0,212,255,0.4));
+    line-height: 1;
+    letter-spacing: 2px;
+  }
+  .logo-icon { font-size: clamp(3rem,7vw,5rem); display: block; margin-bottom: 4px; animation: float 3s ease-in-out infinite; }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+
+  .tagline { font-size: clamp(0.85rem,2vw,1.1rem); color: var(--muted); font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
+
+  .subject-pills { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .pill {
+    padding: 6px 16px; border-radius: 20px; font-size: 0.8rem; font-weight: 700;
+    border: 2px solid; animation: pulse-pill 2s ease-in-out infinite alternate;
+  }
+  .pill.math  { border-color: var(--yellow); color: var(--yellow); background: rgba(255,217,61,0.1); }
+  .pill.sci   { border-color: var(--green);  color: var(--green);  background: rgba(61,255,143,0.1); animation-delay:0.3s; }
+  .pill.hist  { border-color: var(--orange); color: var(--orange); background: rgba(255,140,66,0.1); animation-delay:0.6s; }
+  .pill.lang  { border-color: var(--purple); color: var(--purple); background: rgba(176,110,255,0.1); animation-delay:0.9s; }
+  @keyframes pulse-pill { from{transform:scale(1)} to{transform:scale(1.05)} }
+
+  .btn-start {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(1.2rem,3vw,1.6rem);
+    background: linear-gradient(135deg, var(--blue), var(--cyan));
+    color: white;
+    border: none;
+    padding: 16px 52px;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 0 30px rgba(30,144,255,0.5), 0 4px 0 #0a6abf;
+    transition: transform 0.15s, box-shadow 0.15s;
+    letter-spacing: 1px;
+  }
+  .btn-start:hover { transform: translateY(-3px); box-shadow: 0 0 40px rgba(30,144,255,0.7), 0 6px 0 #0a6abf; }
+  .btn-start:active { transform: translateY(1px); box-shadow: 0 0 20px rgba(30,144,255,0.4), 0 2px 0 #0a6abf; }
+
+  .btn-how {
+    background: transparent;
+    border: 2px solid var(--muted);
+    color: var(--muted);
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    padding: 10px 30px;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-how:hover { border-color: var(--white); color: var(--white); }
+
+  /* ── HOW TO PLAY ── */
+  #howScreen {
+    flex-direction: column;
+    background: rgba(13,27,42,0.97);
+    z-index: 50;
+    padding: 30px 20px;
+    overflow-y: auto;
+  }
+  .how-box {
+    background: var(--panel);
+    border: 1px solid rgba(30,144,255,0.3);
+    border-radius: 24px;
+    padding: 36px 40px;
+    max-width: 580px;
+    width: 90%;
+    box-shadow: 0 0 60px rgba(30,144,255,0.15);
+  }
+  .how-box h2 { font-family:'Fredoka One',cursive; font-size:1.9rem; color:var(--cyan); margin-bottom:22px; text-align:center; }
+  .how-steps { list-style:none; display:flex; flex-direction:column; gap:14px; }
+  .how-steps li { display:flex; align-items:flex-start; gap:14px; font-size:0.95rem; line-height:1.5; color:var(--white); }
+  .how-icon { font-size:1.5rem; flex-shrink:0; margin-top:2px; }
+  .how-steps li strong { color:var(--yellow); }
+  .how-divider { border:none; border-top:1px solid rgba(255,255,255,0.08); margin:20px 0; }
+  .controls-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:4px; }
+  .ctrl-item { background:rgba(255,255,255,0.05); border-radius:10px; padding:10px 14px; font-size:0.88rem; }
+  .ctrl-key { display:inline-block; background:rgba(30,144,255,0.25); border:1px solid var(--blue); border-radius:6px; padding:2px 8px; font-weight:800; color:var(--cyan); margin-right:6px; font-size:0.9rem; }
+
+  /* ── HUD ── */
+  #hud {
+    position: fixed; top: 0; left: 0; right: 0;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 18px;
+    background: rgba(13,27,42,0.92);
+    border-bottom: 1px solid rgba(30,144,255,0.2);
+    backdrop-filter: blur(6px);
+    z-index: 100;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .hud-group { display:flex; align-items:center; gap:8px; }
+  .hud-label { font-size:0.72rem; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:0.8px; }
+  .hud-val { font-family:'Fredoka One',cursive; font-size:1.3rem; color:var(--white); min-width:28px; }
+  .hud-val.cyan { color:var(--cyan); }
+  .hud-val.yellow { color:var(--yellow); }
+  .hud-timer { color: var(--green); }
+  .hud-timer.urgent { color:var(--red); animation: blink 0.5s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  .lives-icons { display:flex; gap:4px; }
+  .life-heart { font-size:1.2rem; transition: transform 0.2s; }
+  .life-heart.lost { filter:grayscale(1) brightness(0.4); transform:scale(0.8); }
+
+  .round-badge {
+    font-family:'Fredoka One',cursive;
+    font-size:0.9rem;
+    background:linear-gradient(135deg,var(--blue),var(--purple));
+    padding:4px 14px;
+    border-radius:20px;
+    color:white;
+  }
+
+  .mute-btn {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    color: var(--white);
+    border-radius: 8px;
+    width: 34px; height: 34px;
+    cursor: pointer; font-size: 1rem;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s;
+  }
+  .mute-btn:hover { background: rgba(255,255,255,0.15); }
+
+  /* ── CANVAS ── */
+  #gameCanvas {
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    cursor: none;
+  }
+
+  /* ── OVERLAYS ── */
+  .overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(10,18,30,0.88);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 16px;
+    backdrop-filter: blur(4px);
+    padding: 20px;
+  }
+  .overlay.show { display: flex; }
+
+  /* Fact popup */
+  #factPopup {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: linear-gradient(135deg, #0f2740, #1a3a5c);
+    border: 2px solid var(--cyan);
+    border-radius: 16px;
+    padding: 14px 22px;
+    max-width: 480px;
+    width: 90%;
+    z-index: 300;
+    box-shadow: 0 0 30px rgba(0,212,255,0.3);
+    transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    pointer-events: none;
+  }
+  #factPopup.show { transform: translateX(-50%) translateY(0); }
+  .fact-subject { font-size:0.72rem; font-weight:800; text-transform:uppercase; letter-spacing:1px; margin-bottom:4px; }
+  .fact-text { font-size:0.92rem; font-weight:600; color:var(--white); line-height:1.5; }
+  .fact-icon { font-size:1.4rem; margin-right:8px; }
+
+  /* Round Complete */
+  .round-card {
+    background: var(--panel);
+    border: 1px solid rgba(0,212,255,0.3);
+    border-radius: 24px;
+    padding: 40px 44px;
+    text-align: center;
+    max-width: 440px;
+    width: 90%;
+    box-shadow: 0 0 60px rgba(0,212,255,0.2);
+  }
+  .round-card h2 { font-family:'Fredoka One',cursive; font-size:2rem; color:var(--cyan); margin-bottom:6px; }
+  .round-card .sub { color:var(--muted); font-size:0.9rem; margin-bottom:20px; }
+  .stars-display { font-size:2.5rem; margin:10px 0; letter-spacing:4px; }
+  .round-score { font-family:'Fredoka One',cursive; font-size:1.5rem; color:var(--yellow); margin:6px 0; }
+  .round-fact-recap {
+    background: rgba(255,255,255,0.04);
+    border-radius:12px;
+    padding:12px 16px;
+    font-size:0.85rem;
+    color:var(--muted);
+    margin:16px 0;
+    text-align:left;
+    max-height:120px;
+    overflow-y:auto;
+    line-height:1.6;
+  }
+  .round-fact-recap span { color: var(--white); }
+
+  /* End Screen */
+  .end-card {
+    background: var(--panel);
+    border: 1px solid rgba(255,217,61,0.3);
+    border-radius: 28px;
+    padding: 44px 50px;
+    text-align: center;
+    max-width: 520px;
+    width: 92%;
+    box-shadow: 0 0 80px rgba(255,217,61,0.2);
+  }
+  .end-card h1 { font-family:'Fredoka One',cursive; font-size:2.6rem; margin-bottom:4px; }
+  .end-card h1.win { background:linear-gradient(135deg,var(--yellow),var(--orange)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+  .end-card h1.lose { color:var(--red); }
+  .end-total { font-family:'Fredoka One',cursive; font-size:3rem; color:var(--yellow); margin:10px 0; }
+  .end-stars { font-size:2.8rem; margin:6px 0; }
+  .end-grade {
+    display:inline-block;
+    font-family:'Fredoka One',cursive;
+    font-size:1.4rem;
+    padding:8px 24px;
+    border-radius:12px;
+    margin:8px 0;
+  }
+  .end-grade.A { background:rgba(61,255,143,0.15); border:2px solid var(--green); color:var(--green); }
+  .end-grade.B { background:rgba(255,217,61,0.15); border:2px solid var(--yellow); color:var(--yellow); }
+  .end-grade.C { background:rgba(255,140,66,0.15); border:2px solid var(--orange); color:var(--orange); }
+  .end-grade.F { background:rgba(255,77,109,0.15); border:2px solid var(--red); color:var(--red); }
+  .end-facts-title { font-size:0.8rem; font-weight:800; text-transform:uppercase; color:var(--muted); letter-spacing:1px; margin:14px 0 8px; }
+  .end-facts-list { list-style:none; text-align:left; display:flex; flex-direction:column; gap:6px; max-height:160px; overflow-y:auto; }
+  .end-facts-list li { font-size:0.82rem; color:var(--white); background:rgba(255,255,255,0.04); padding:7px 12px; border-radius:8px; line-height:1.4; }
+  .end-facts-list li .ef-tag { font-weight:800; margin-right:6px; }
+
+  .btn-row { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:20px; }
+  .btn-next {
+    font-family:'Fredoka One',cursive;
+    font-size:1.2rem;
+    background:linear-gradient(135deg,var(--green),var(--cyan));
+    color:var(--navy);
+    border:none;
+    padding:14px 38px;
+    border-radius:40px;
+    cursor:pointer;
+    box-shadow:0 0 20px rgba(61,255,143,0.4);
+    transition:transform 0.15s,box-shadow 0.15s;
+  }
+  .btn-next:hover { transform:translateY(-2px); box-shadow:0 0 30px rgba(61,255,143,0.6); }
+  .btn-menu {
+    font-family:'Fredoka One',cursive;
+    font-size:1rem;
+    background:transparent;
+    color:var(--muted);
+    border:2px solid rgba(255,255,255,0.15);
+    padding:12px 28px;
+    border-radius:40px;
+    cursor:pointer;
+    transition:all 0.2s;
+  }
+  .btn-menu:hover { border-color:var(--white); color:var(--white); }
+
+  /* Damage flash */
+  #damageFlash {
+    position:fixed; inset:0; background:rgba(255,77,109,0.25);
+    pointer-events:none; z-index:500; opacity:0;
+    transition:opacity 0.1s;
+  }
+
+  /* floating orb label */
+  #crosshair { position:fixed; pointer-events:none; z-index:150; font-size:1.1rem; transform:translate(-50%,-50%); }
+</style>
+</head>
+<body>
+
+<!-- ═══════════ START SCREEN ═══════════ -->
+<div id="startScreen" class="screen active">
+  <div class="stars-bg" id="starsBg"></div>
+  <div class="start-content">
+    <span class="logo-icon">🔬</span>
+    <div class="game-logo">LAB ESCAPE</div>
+    <p class="tagline">Collect knowledge · Dodge hazards · Escape each room</p>
+    <div class="subject-pills">
+      <span class="pill math">📐 Maths</span>
+      <span class="pill sci">⚗️ Science</span>
+      <span class="pill hist">🌍 Geography</span>
+      <span class="pill lang">📖 English</span>
+    </div>
+    <button class="btn-start" id="btnStart">▶ PLAY</button>
+    <button class="btn-how" id="btnHow">How to Play</button>
+  </div>
+</div>
+
+<!-- ═══════════ HOW TO PLAY ═══════════ -->
+<div id="howScreen" class="screen">
+  <div class="how-box">
+    <h2>📋 How to Play</h2>
+    <ul class="how-steps">
+      <li><span class="how-icon">🖱️</span><div><strong>Move your cursor</strong> to guide your student around the classroom.</div></li>
+      <li><span class="how-icon">✨</span><div><strong>Collect glowing Knowledge Orbs</strong> — each one teaches you a cool fact from Maths, Science, Geography or English. Collecting one scores <strong>+10 points</strong>.</div></li>
+      <li><span class="how-icon">🚨</span><div><strong>Dodge red Hazard Blobs</strong> — roaming errors and bad ideas! Touching one costs a <strong>❤️ life</strong>.</div></li>
+      <li><span class="how-icon">🚪</span><div>Collect <strong>ALL orbs</strong> to unlock the <strong>Exit Door</strong> and escape the classroom!</div></li>
+      <li><span class="how-icon">⏱️</span><div>Each room has a <strong>30-second timer</strong>. Run out and you lose a life and the round ends.</div></li>
+      <li><span class="how-icon">🏫</span><div>Survive <strong>10 classrooms</strong>. Each gets faster and more hazardous!</div></li>
+    </ul>
+    <hr class="how-divider">
+    <div class="controls-grid">
+      <div class="ctrl-item">🖱️ <strong>Mouse</strong> — move player</div>
+      <div class="ctrl-item">🔇 <span class="ctrl-key">M</span> mute sounds</div>
+      <div class="ctrl-item">⭐ 3 stars = all orbs fast</div>
+      <div class="ctrl-item">❤️ 3 lives total</div>
+    </div>
+    <div class="btn-row" style="margin-top:24px;">
+      <button class="btn-next" id="btnHowBack">Got it! Let's go →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ HUD ═══════════ -->
+<div id="hud">
+  <div class="hud-group">
+    <div>
+      <div class="hud-label">Score</div>
+      <div class="hud-val yellow" id="hudScore">0</div>
+    </div>
+  </div>
+  <div class="hud-group">
+    <span class="round-badge" id="hudRound">Room 1 / 10</span>
+  </div>
+  <div class="hud-group">
+    <div>
+      <div class="hud-label">Time</div>
+      <div class="hud-val cyan hud-timer" id="hudTimer">30</div>
+    </div>
+  </div>
+  <div class="hud-group">
+    <div class="hud-label" style="margin-right:4px">Lives</div>
+    <div class="lives-icons" id="hudLives">
+      <span class="life-heart">❤️</span>
+      <span class="life-heart">❤️</span>
+      <span class="life-heart">❤️</span>
+    </div>
+  </div>
+  <div class="hud-group">
+    <div>
+      <div class="hud-label">Orbs</div>
+      <div class="hud-val" id="hudOrbs">0/0</div>
+    </div>
+  </div>
+  <button class="mute-btn" id="muteBtn" title="Mute (M)">🔊</button>
+</div>
+
+<!-- ═══════════ CANVAS ═══════════ -->
+<canvas id="gameCanvas"></canvas>
+<div id="crosshair">🎓</div>
+
+<!-- ═══════════ DAMAGE FLASH ═══════════ -->
+<div id="damageFlash"></div>
+
+<!-- ═══════════ FACT POPUP ═══════════ -->
+<div id="factPopup">
+  <div class="fact-subject" id="factSubject"></div>
+  <div class="fact-text"><span class="fact-icon" id="factIcon"></span><span id="factText"></span></div>
+</div>
+
+<!-- ═══════════ ROUND COMPLETE OVERLAY ═══════════ -->
+<div class="overlay" id="roundOverlay">
+  <div class="round-card">
+    <h2 id="roundTitle">Room Clear! 🎉</h2>
+    <div class="sub" id="roundSub">You escaped the classroom!</div>
+    <div class="stars-display" id="roundStars">⭐⭐⭐</div>
+    <div class="round-score" id="roundScoreText">+80 pts this round</div>
+    <div class="round-fact-recap" id="roundFactRecap"></div>
+    <div class="btn-row">
+      <button class="btn-next" id="btnNextRound">Next Room →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ END SCREEN OVERLAY ═══════════ -->
+<div class="overlay" id="endOverlay">
+  <div class="end-card">
+    <h1 id="endTitle">ESCAPED!</h1>
+    <div class="end-total" id="endScore">0</div>
+    <div class="end-stars" id="endStars">⭐⭐⭐</div>
+    <div class="end-grade" id="endGrade">A+</div>
+    <div class="end-facts-title">📚 Facts You Learned Today</div>
+    <ul class="end-facts-list" id="endFactsList"></ul>
+    <div class="btn-row">
+      <button class="btn-next" id="btnPlayAgain">▶ Play Again</button>
+      <button class="btn-menu" id="btnMainMenu">Main Menu</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════
+   KNOWLEDGE FACTS DATABASE
+   Each orb collected shows one of these
+══════════════════════════════════════ */
+const FACTS = [
+  // MATHS
+  { subject:"📐 Maths",    color:"#FFD93D", emoji:"🔢", text:"The sum of angles in any triangle is always 180°." },
+  { subject:"📐 Maths",    color:"#FFD93D", emoji:"🔢", text:"π (Pi) is approximately 3.14159 — the ratio of a circle's circumference to its diameter." },
+  { subject:"📐 Maths",    color:"#FFD93D", emoji:"🔢", text:"A prime number has exactly 2 factors: 1 and itself. 2 is the only even prime!" },
+  { subject:"📐 Maths",    color:"#FFD93D", emoji:"🔢", text:"The Pythagorean theorem: a² + b² = c² for right-angled triangles." },
+  { subject:"📐 Maths",    color:"#FFD93D", emoji:"🔢", text:"Negative × Negative = Positive. Two negatives always make a positive!" },
+  { subject:"📐 Maths",    color:"#FFD93D", emoji:"🔢", text:"The area of a circle = πr². The circumference = 2πr." },
+  { subject:"📐 Maths",    color:"#FFD93D", emoji:"🔢", text:"1 is NOT a prime number — primes start at 2!" },
+  // SCIENCE
+  { subject:"⚗️ Science",  color:"#3DFF8F", emoji:"🧪", text:"Water (H₂O) is made of 2 hydrogen atoms and 1 oxygen atom." },
+  { subject:"⚗️ Science",  color:"#3DFF8F", emoji:"🧪", text:"The speed of light in a vacuum is approximately 300,000 km per second!" },
+  { subject:"⚗️ Science",  color:"#3DFF8F", emoji:"🧪", text:"Photosynthesis: plants convert sunlight + CO₂ + water into glucose and oxygen." },
+  { subject:"⚗️ Science",  color:"#3DFF8F", emoji:"🧪", text:"DNA stands for Deoxyribonucleic Acid — the blueprint of all living things." },
+  { subject:"⚗️ Science",  color:"#3DFF8F", emoji:"🧪", text:"Newton's 3rd Law: for every action, there is an equal and opposite reaction." },
+  { subject:"⚗️ Science",  color:"#3DFF8F", emoji:"🧪", text:"The periodic table has 118 confirmed elements. Gold's symbol is Au (from Latin 'Aurum')." },
+  { subject:"⚗️ Science",  color:"#3DFF8F", emoji:"🧪", text:"Sound travels faster through solids than through air — about 5x faster in steel!" },
+  // GEOGRAPHY
+  { subject:"🌍 Geography",color:"#FF8C42", emoji:"🗺️", text:"The Amazon River discharges more water than the next 7 largest rivers combined." },
+  { subject:"🌍 Geography",color:"#FF8C42", emoji:"🗺️", text:"Mount Everest is the world's highest peak at 8,848 m above sea level." },
+  { subject:"🌍 Geography",color:"#FF8C42", emoji:"🗺️", text:"The Sahara Desert in Africa is the world's largest hot desert." },
+  { subject:"🌍 Geography",color:"#FF8C42", emoji:"🗺️", text:"The Equator is an imaginary line at 0° latitude that divides Earth into hemispheres." },
+  { subject:"🌍 Geography",color:"#FF8C42", emoji:"🗺️", text:"Russia is the largest country by area, covering 11 time zones!" },
+  { subject:"🌍 Geography",color:"#FF8C42", emoji:"🗺️", text:"The Pacific Ocean covers more than 30% of Earth's entire surface." },
+  { subject:"🌍 Geography",color:"#FF8C42", emoji:"🗺️", text:"Pangaea was the supercontinent that existed 335 million years ago." },
+  // ENGLISH
+  { subject:"📖 English",  color:"#B06EFF", emoji:"✍️", text:"An 'oxymoron' is a figure of speech with contradictory terms — like 'deafening silence'." },
+  { subject:"📖 English",  color:"#B06EFF", emoji:"✍️", text:"A 'simile' compares using 'like' or 'as'. A 'metaphor' makes a direct comparison." },
+  { subject:"📖 English",  color:"#B06EFF", emoji:"✍️", text:"Shakespeare invented over 1,700 English words, including 'bedroom', 'lonely' and 'generous'." },
+  { subject:"📖 English",  color:"#B06EFF", emoji:"✍️", text:"An 'alliteration' is the repetition of consonant sounds — like 'Peter Piper picked'." },
+  { subject:"📖 English",  color:"#B06EFF", emoji:"✍️", text:"'Onomatopoeia' describes words that sound like what they mean — buzz, crash, sizzle." },
+  { subject:"📖 English",  color:"#B06EFF", emoji:"✍️", text:"A 'sonnet' is a 14-line poem, usually with a rhyme scheme. Shakespeare wrote 154 of them." },
+  { subject:"📖 English",  color:"#B06EFF", emoji:"✍️", text:"'I before E except after C' — a common spelling rule (though it has many exceptions!)." },
+];
+
+/* ══════════════════════════════════════
+   AUDIO ENGINE  –  chiptune sequencer
+   Melody + harmony + bass + kick + snare
+   + hihat, all on a real beat-clock.
+══════════════════════════════════════ */
+const Audio = (() => {
+  let ac = null, muted = false;
+  let masterGain = null;
+
+  // ── sequencer state ──
+  let seqTimer   = null;   // setInterval handle
+  let seqStep    = 0;
+  let seqSection = 0;      // 0 or 1  (A / B phrase)
+  const BPM      = 138;
+  const STEP_MS  = (60 / BPM / 4) * 1000;  // 16th-note duration in ms
+
+  // ── note helpers ──
+  // Equal-temperament from A4=440
+  function freq(note, octave) {
+    const SEMIS = { C:0,D:2,E:4,F:5,G:7,A:9,B:11 };
+    const n = (octave - 4) * 12 + SEMIS[note] - 9; // semitones from A4
+    return 440 * Math.pow(2, n / 12);
+  }
+  const N = (n,o) => freq(n,o);
+
+  // ── 16-step patterns (null = rest) ──
+  // Each pattern is 16 steps; player cycles A → B → A → B …
+  // Melody (square wave, lead)
+  const MELODY_A = [
+    N('E',5), null, N('E',5), null,  N('G',5), null, N('A',5), null,
+    N('B',5), null, N('A',5), null,  N('G',5), N('E',5), null, null,
+  ];
+  const MELODY_B = [
+    N('D',5), null, N('D',5), null,  N('F',5), null, N('G',5), null,
+    N('A',5), null, N('G',5), null,  N('F',5), N('D',5), null, null,
+  ];
+
+  // Harmony (triangle wave, one octave below melody, every 4 steps)
+  const HARM_A = [
+    N('E',4), null, null, null,  N('G',4), null, null, null,
+    N('B',4), null, null, null,  N('G',4), null, null, null,
+  ];
+  const HARM_B = [
+    N('D',4), null, null, null,  N('F',4), null, null, null,
+    N('A',4), null, null, null,  N('F',4), null, null, null,
+  ];
+
+  // Bass (sawtooth, root notes on beats 1 & 3)
+  const BASS_A = [
+    N('E',2), null, null, null,  N('E',2), null, null, null,
+    N('B',2), null, null, null,  N('G',2), null, null, null,
+  ];
+  const BASS_B = [
+    N('D',2), null, null, null,  N('D',2), null, null, null,
+    N('A',2), null, null, null,  N('F',2), null, null, null,
+  ];
+
+  // Kick drum (every 4 steps: 0,4,8,12)
+  const KICK  = [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0];
+  // Snare (steps 4 & 12)
+  const SNARE = [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0];
+  // Hihat (every 2 steps)
+  const HIHAT = [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0];
+
+  // ── synthesis helpers ──
+  function getAC() {
+    if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+    return ac;
+  }
+
+  function initMaster() {
+    if (masterGain) return;
+    const a = getAC();
+    masterGain = a.createGain();
+    masterGain.gain.value = 0.55;
+    masterGain.connect(a.destination);
+  }
+
+  function playNote(frequency, type, startTime, duration, vol, attack=0.005, release=0.05) {
+    const a = getAC();
+    const osc = a.createOscillator();
+    const g   = a.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(frequency, startTime);
+    // slight detune for warmth
+    osc.detune.setValueAtTime((Math.random()-0.5)*6, startTime);
+    g.gain.setValueAtTime(0, startTime);
+    g.gain.linearRampToValueAtTime(vol, startTime + attack);
+    g.gain.setValueAtTime(vol, startTime + duration - release);
+    g.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+    osc.connect(g); g.connect(masterGain);
+    osc.start(startTime);
+    osc.stop(startTime + duration + 0.01);
+  }
+
+  function playKick(startTime) {
+    const a = getAC();
+    const osc = a.createOscillator();
+    const g   = a.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(160, startTime);
+    osc.frequency.exponentialRampToValueAtTime(40, startTime + 0.08);
+    g.gain.setValueAtTime(0.7, startTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.18);
+    osc.connect(g); g.connect(masterGain);
+    osc.start(startTime); osc.stop(startTime + 0.2);
+  }
+
+  function playSnare(startTime) {
+    const a = getAC();
+    // white noise via buffer
+    const bufLen = a.sampleRate * 0.12;
+    const buf = a.createBuffer(1, bufLen, a.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < bufLen; i++) data[i] = Math.random() * 2 - 1;
+    const src = a.createBufferSource();
+    src.buffer = buf;
+    const g = a.createGain();
+    // bandpass to shape snare tone
+    const bp = a.createBiquadFilter();
+    bp.type = 'bandpass'; bp.frequency.value = 1800; bp.Q.value = 0.8;
+    g.gain.setValueAtTime(0.35, startTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.12);
+    src.connect(bp); bp.connect(g); g.connect(masterGain);
+    src.start(startTime); src.stop(startTime + 0.14);
+    // tone layer
+    const t = a.createOscillator(); const gt = a.createGain();
+    t.type = 'triangle'; t.frequency.value = 220;
+    gt.gain.setValueAtTime(0.18, startTime);
+    gt.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.08);
+    t.connect(gt); gt.connect(masterGain);
+    t.start(startTime); t.stop(startTime + 0.1);
+  }
+
+  function playHihat(startTime, open=false) {
+    const a = getAC();
+    const bufLen = a.sampleRate * (open ? 0.18 : 0.04);
+    const buf = a.createBuffer(1, bufLen, a.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < bufLen; i++) data[i] = Math.random() * 2 - 1;
+    const src = a.createBufferSource();
+    src.buffer = buf;
+    const g   = a.createGain();
+    const hp  = a.createBiquadFilter();
+    hp.type = 'highpass'; hp.frequency.value = 7000;
+    g.gain.setValueAtTime(0.12, startTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, startTime + (open ? 0.18 : 0.04));
+    src.connect(hp); hp.connect(g); g.connect(masterGain);
+    src.start(startTime); src.stop(startTime + (open ? 0.2 : 0.05));
+  }
+
+  // ── sequencer tick ──
+  function tick() {
+    if (muted || !masterGain) return;
+    const a     = getAC();
+    const now   = a.currentTime;
+    const dur16 = STEP_MS / 1000;
+    const step  = seqStep;
+    const sec   = seqSection;
+
+    const mel  = sec === 0 ? MELODY_A : MELODY_B;
+    const har  = sec === 0 ? HARM_A   : HARM_B;
+    const bas  = sec === 0 ? BASS_A   : BASS_B;
+
+    // melody
+    if (mel[step] !== null) {
+      playNote(mel[step], 'square', now, dur16 * 1.6, 0.18, 0.003, 0.06);
+    }
+    // harmony
+    if (har[step] !== null) {
+      playNote(har[step], 'triangle', now, dur16 * 3.2, 0.10, 0.01, 0.1);
+    }
+    // bass
+    if (bas[step] !== null) {
+      playNote(bas[step], 'sawtooth', now, dur16 * 3.8, 0.22, 0.005, 0.12);
+    }
+    // drums
+    if (KICK[step])  playKick(now);
+    if (SNARE[step]) playSnare(now);
+    if (HIHAT[step]) playHihat(now, step % 8 === 6);
+
+    seqStep = (seqStep + 1) % 16;
+    if (seqStep === 0) seqSection = (seqSection + 1) % 2;
+  }
+
+  function startBg() {
+    if (muted) return;
+    stopBg();
+    initMaster();
+    seqStep = 0; seqSection = 0;
+    // schedule one tick immediately, then every STEP_MS
+    tick();
+    seqTimer = setInterval(tick, STEP_MS);
+  }
+
+  function stopBg() {
+    if (seqTimer) { clearInterval(seqTimer); seqTimer = null; }
+  }
+
+  // ── one-shot SFX (use separate gain so they're not muted by masterGain) ──
+  function sfx(freq, type, dur, vol, delay=0) {
+    if (muted) return;
+    const a = getAC();
+    if (!masterGain) initMaster();
+    const osc = a.createOscillator();
+    const g   = a.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, a.currentTime + delay);
+    g.gain.setValueAtTime(0, a.currentTime + delay);
+    g.gain.linearRampToValueAtTime(vol, a.currentTime + delay + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + delay + dur);
+    osc.connect(g); g.connect(masterGain);
+    osc.start(a.currentTime + delay);
+    osc.stop(a.currentTime + delay + dur + 0.01);
+  }
+
+  function collect() {
+    sfx(660, 'sine', 0.10, 0.4);
+    sfx(880, 'sine', 0.10, 0.35, 0.08);
+    sfx(1046,'sine', 0.15, 0.28, 0.16);
+  }
+
+  function hit() {
+    sfx(180, 'sawtooth', 0.22, 0.5);
+    sfx(100, 'square',   0.28, 0.4, 0.04);
+  }
+
+  function roundClear() {
+    [523,659,784,988,1047].forEach((f,i) => sfx(f,'sine',0.22,0.3,i*0.10));
+  }
+
+  function gameOver() {
+    [440,370,311,261,220].forEach((f,i) => sfx(f,'sawtooth',0.28,0.35,i*0.16));
+  }
+
+  function toggleMute() {
+    muted = !muted;
+    if (muted) { stopBg(); if(masterGain) masterGain.gain.value = 0; }
+    else { if(masterGain) masterGain.gain.value = 0.55; startBg(); }
+    return muted;
+  }
+
+  return { collect, hit, roundClear, gameOver, startBg, stopBg, toggleMute, isMuted:()=>muted };
+})();
+
+/* ══════════════════════════════════════
+   GAME STATE
+══════════════════════════════════════ */
+let state = {
+  screen: 'start',
+  round: 1,
+  score: 0,
+  lives: 3,
+  totalRounds: 10,
+  timer: 30,
+  roundScore: 0,
+  orbsCollected: 0,
+  orbsTotal: 0,
+  learnedFacts: [],
+  roundFacts: [],
+  invincible: false,
+};
+
+/* ══════════════════════════════════════
+   CANVAS & GAME OBJECTS
+══════════════════════════════════════ */
+const canvas = document.getElementById('gameCanvas');
+const ctx2d = canvas.getContext('2d');
+let W = window.innerWidth, H = window.innerHeight;
+canvas.width = W; canvas.height = H;
+
+let player = { x: W/2, y: H/2, r: 16, targetX: W/2, targetY: H/2 };
+let orbs = [], hazards = [], particles = [], doorOpen = false, doorX = 0, doorY = 0, doorR = 36;
+let factPool = [...FACTS], usedFactIndices = new Set();
+let timerInterval = null, animFrame = null;
+let mouseX = W/2, mouseY = H/2;
+let factTimer = null;
+
+window.addEventListener('resize', () => {
+  W = window.innerWidth; H = window.innerHeight;
+  canvas.width = W; canvas.height = H;
+});
+window.addEventListener('mousemove', e => {
+  mouseX = e.clientX; mouseY = e.clientY;
+  document.getElementById('crosshair').style.left = mouseX+'px';
+  document.getElementById('crosshair').style.top  = mouseY+'px';
+});
+
+/* ══════════════════════════════════════
+   SCREEN MANAGEMENT
+══════════════════════════════════════ */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById(id);
+  if (el) el.classList.add('active');
+}
+
+function showHUD(on) {
+  document.getElementById('hud').style.display = on ? 'flex' : 'none';
+  canvas.style.display = on ? 'block' : 'none';
+  document.getElementById('crosshair').style.display = on ? 'block' : 'none';
+}
+
+/* ══════════════════════════════════════
+   ROUND SETUP
+══════════════════════════════════════ */
+function pickFact() {
+  const remaining = FACTS.map((f,i)=>i).filter(i=>!usedFactIndices.has(i));
+  if (remaining.length === 0) { usedFactIndices.clear(); }
+  const available = FACTS.map((f,i)=>i).filter(i=>!usedFactIndices.has(i));
+  const idx = available[Math.floor(Math.random()*available.length)];
+  usedFactIndices.add(idx);
+  return FACTS[idx];
+}
+
+function startRound() {
+  const r = state.round;
+  const HUDH = 56;
+  state.timer = 30;
+  state.orbsCollected = 0;
+  state.roundScore = 0;
+  state.roundFacts = [];
+  doorOpen = false;
+  orbs = []; hazards = []; particles = [];
+
+  // orb count increases each round
+  const orbCount = 3 + Math.floor(r * 0.6);
+  state.orbsTotal = orbCount;
+
+  // place orbs
+  for (let i = 0; i < orbCount; i++) {
+    const fact = pickFact();
+    orbs.push({
+      x: 80 + Math.random() * (W - 160),
+      y: HUDH + 60 + Math.random() * (H - HUDH - 120),
+      r: 22,
+      fact,
+      pulse: Math.random() * Math.PI * 2,
+      collected: false,
+    });
+  }
+
+  // hazard count increases
+  const hazCount = 2 + Math.floor(r * 0.8);
+  for (let i = 0; i < hazCount; i++) {
+    spawnHazard();
+  }
+
+  // door position (off to side, appears when all orbs collected)
+  doorX = W - 70; doorY = H / 2;
+
+  // player start
+  player.x = 100; player.y = H / 2;
+  player.targetX = 100; player.targetY = H / 2;
+
+  updateHUD();
+  updateLivesHUD();
+  document.getElementById('roundOverlay').classList.remove('show');
+  document.getElementById('endOverlay').classList.remove('show');
+
+  if (timerInterval) clearInterval(timerInterval);
+  timerInterval = setInterval(tickTimer, 1000);
+  if (animFrame) cancelAnimationFrame(animFrame);
+  gameLoop();
+}
+
+function spawnHazard() {
+  const r = state.round;
+  const speed = 1.2 + r * 0.22 + Math.random() * 0.8;
+  const angle = Math.random() * Math.PI * 2;
+  const HUDH = 56;
+  hazards.push({
+    x: 60 + Math.random() * (W - 120),
+    y: HUDH + 60 + Math.random() * (H - HUDH - 120),
+    r: 18 + Math.random() * 8,
+    vx: Math.cos(angle) * speed,
+    vy: Math.sin(angle) * speed,
+    wobble: Math.random() * Math.PI * 2,
+    type: Math.floor(Math.random() * 4), // 0=error blob,1=distraction,2=noise,3=bug
+  });
+}
+
+/* ══════════════════════════════════════
+   TIMER
+══════════════════════════════════════ */
+function tickTimer() {
+  state.timer--;
+  const el = document.getElementById('hudTimer');
+  el.textContent = state.timer;
+  el.classList.toggle('urgent', state.timer <= 8);
+
+  if (state.timer <= 0) {
+    clearInterval(timerInterval);
+    loseLife('Time\'s up! ⏰');
+  }
+}
+
+/* ══════════════════════════════════════
+   LIVES
+══════════════════════════════════════ */
+function loseLife(reason) {
+  if (state.invincible) return;
+  state.lives--;
+  Audio.hit();
+  flashDamage();
+  updateLivesHUD();
+
+  if (state.lives <= 0) {
+    endGame(false);
+    return;
+  }
+  // failed round — skip to next
+  clearInterval(timerInterval);
+  showRoundOverlay(false, reason);
+}
+
+function flashDamage() {
+  state.invincible = true;
+  const el = document.getElementById('damageFlash');
+  el.style.opacity = '1';
+  setTimeout(() => { el.style.opacity = '0'; }, 300);
+  setTimeout(() => { state.invincible = false; }, 1400);
+}
+
+function updateLivesHUD() {
+  const hearts = document.querySelectorAll('.life-heart');
+  hearts.forEach((h, i) => h.classList.toggle('lost', i >= state.lives));
+}
+
+/* ══════════════════════════════════════
+   HUD UPDATE
+══════════════════════════════════════ */
+function updateHUD() {
+  document.getElementById('hudScore').textContent = state.score;
+  document.getElementById('hudRound').textContent = `Room ${state.round} / ${state.totalRounds}`;
+  document.getElementById('hudOrbs').textContent  = `${state.orbsCollected}/${state.orbsTotal}`;
+  document.getElementById('hudTimer').textContent = state.timer;
+}
+
+/* ══════════════════════════════════════
+   FACT POPUP
+══════════════════════════════════════ */
+function showFact(fact) {
+  document.getElementById('factSubject').textContent = fact.subject;
+  document.getElementById('factSubject').style.color = fact.color;
+  document.getElementById('factIcon').textContent = fact.emoji + ' ';
+  document.getElementById('factText').textContent = fact.text;
+  const popup = document.getElementById('factPopup');
+  popup.style.borderColor = fact.color;
+  popup.classList.add('show');
+  if (factTimer) clearTimeout(factTimer);
+  factTimer = setTimeout(() => popup.classList.remove('show'), 3200);
+}
+
+/* ══════════════════════════════════════
+   PARTICLES
+══════════════════════════════════════ */
+function spawnParticles(x, y, color, count=12) {
+  for (let i = 0; i < count; i++) {
+    const angle = (Math.PI * 2 / count) * i + Math.random() * 0.5;
+    const speed = 2 + Math.random() * 4;
+    particles.push({
+      x, y, vx: Math.cos(angle)*speed, vy: Math.sin(angle)*speed,
+      life: 1, decay: 0.03 + Math.random()*0.04,
+      r: 3+Math.random()*5, color
+    });
+  }
+}
+
+/* ══════════════════════════════════════
+   GAME LOOP
+══════════════════════════════════════ */
+function gameLoop() {
+  animFrame = requestAnimationFrame(gameLoop);
+  update();
+  draw();
+}
+
+function update() {
+  const HUDH = 56;
+  // smooth player follow
+  const lerpSpeed = 0.18;
+  player.targetX = mouseX;
+  player.targetY = Math.max(mouseY, HUDH + player.r + 4);
+  player.x += (player.targetX - player.x) * lerpSpeed;
+  player.y += (player.targetY - player.y) * lerpSpeed;
+
+  // update hazards
+  hazards.forEach(h => {
+    h.x += h.vx; h.y += h.vy;
+    h.wobble += 0.06;
+    if (h.x < h.r || h.x > W - h.r) h.vx *= -1;
+    if (h.y < HUDH + h.r || h.y > H - h.r) h.vy *= -1;
+
+    // collision with player
+    if (!state.invincible) {
+      const dx = player.x - h.x, dy = player.y - h.y;
+      if (Math.sqrt(dx*dx+dy*dy) < player.r + h.r - 6) {
+        loseLife('Hit by a hazard!');
+      }
+    }
+  });
+
+  // update orbs
+  orbs.forEach(orb => {
+    if (orb.collected) return;
+    orb.pulse += 0.07;
+    const dx = player.x - orb.x, dy = player.y - orb.y;
+    if (Math.sqrt(dx*dx+dy*dy) < player.r + orb.r) {
+      orb.collected = true;
+      state.orbsCollected++;
+      const pts = 10 + state.round * 2;
+      state.score += pts;
+      state.roundScore += pts;
+      state.roundFacts.push(orb.fact);
+      if (!state.learnedFacts.find(f=>f.text===orb.fact.text)) state.learnedFacts.push(orb.fact);
+      spawnParticles(orb.x, orb.y, orb.fact.color, 14);
+      Audio.collect();
+      showFact(orb.fact);
+      updateHUD();
+
+      if (state.orbsCollected >= state.orbsTotal) {
+        doorOpen = true;
+      }
+    }
+  });
+
+  // door collision
+  if (doorOpen) {
+    const dx = player.x - doorX, dy = player.y - doorY;
+    if (Math.sqrt(dx*dx+dy*dy) < player.r + doorR) {
+      clearInterval(timerInterval);
+      cancelAnimationFrame(animFrame);
+      Audio.roundClear();
+      const bonus = Math.floor(state.timer * 3);
+      state.score += bonus;
+      state.roundScore += bonus;
+      setTimeout(() => showRoundOverlay(true), 300);
+    }
+  }
+
+  // particles
+  particles = particles.filter(p => p.life > 0);
+  particles.forEach(p => {
+    p.x += p.vx; p.y += p.vy;
+    p.vy += 0.1;
+    p.life -= p.decay;
+    p.r *= 0.97;
+  });
+}
+
+/* ══════════════════════════════════════
+   DRAW
+══════════════════════════════════════ */
+const HAZ_ICONS = ['✗', '💤', '📱', '🐛'];
+const HAZ_COLORS = ['#FF4D6D','#FF8C42','#B06EFF','#FF4D6D'];
+
+function draw() {
+  const HUDH = 56;
+  ctx2d.clearRect(0, 0, W, H);
+
+  // background
+  ctx2d.fillStyle = '#0D1B2A';
+  ctx2d.fillRect(0, 0, W, H);
+
+  // grid lines (classroom floor)
+  ctx2d.strokeStyle = 'rgba(30,144,255,0.06)';
+  ctx2d.lineWidth = 1;
+  for (let x = 0; x < W; x += 60) { ctx2d.beginPath(); ctx2d.moveTo(x,HUDH); ctx2d.lineTo(x,H); ctx2d.stroke(); }
+  for (let y = HUDH; y < H; y += 60) { ctx2d.beginPath(); ctx2d.moveTo(0,y); ctx2d.lineTo(W,y); ctx2d.stroke(); }
+
+  // door
+  if (doorOpen) {
+    ctx2d.save();
+    const dPulse = Math.sin(Date.now()*0.004)*0.3+0.7;
+    ctx2d.shadowBlur = 30*dPulse;
+    ctx2d.shadowColor = '#3DFF8F';
+    ctx2d.font = `${doorR*1.8}px serif`;
+    ctx2d.textAlign = 'center';
+    ctx2d.textBaseline = 'middle';
+    ctx2d.globalAlpha = dPulse;
+    ctx2d.fillText('🚪', doorX, doorY);
+    ctx2d.globalAlpha = 1;
+    ctx2d.restore();
+
+    // label
+    ctx2d.save();
+    ctx2d.fillStyle = '#3DFF8F';
+    ctx2d.font = 'bold 13px Nunito,sans-serif';
+    ctx2d.textAlign = 'center';
+    ctx2d.fillText('EXIT!', doorX, doorY + doorR + 16);
+    ctx2d.restore();
+  }
+
+  // orbs
+  orbs.forEach(orb => {
+    if (orb.collected) return;
+    ctx2d.save();
+    const glow = Math.sin(orb.pulse) * 0.3 + 0.7;
+    ctx2d.shadowBlur = 20 * glow;
+    ctx2d.shadowColor = orb.fact.color;
+    // outer glow ring
+    ctx2d.beginPath();
+    ctx2d.arc(orb.x, orb.y, orb.r + 4 * glow, 0, Math.PI*2);
+    ctx2d.fillStyle = orb.fact.color + '33';
+    ctx2d.fill();
+    // inner circle
+    const grad = ctx2d.createRadialGradient(orb.x-4, orb.y-4, 2, orb.x, orb.y, orb.r);
+    grad.addColorStop(0, '#ffffff');
+    grad.addColorStop(0.4, orb.fact.color);
+    grad.addColorStop(1, orb.fact.color+'99');
+    ctx2d.beginPath();
+    ctx2d.arc(orb.x, orb.y, orb.r, 0, Math.PI*2);
+    ctx2d.fillStyle = grad;
+    ctx2d.fill();
+    // emoji
+    ctx2d.shadowBlur = 0;
+    ctx2d.font = '14px serif';
+    ctx2d.textAlign = 'center';
+    ctx2d.textBaseline = 'middle';
+    ctx2d.fillText(orb.fact.emoji, orb.x, orb.y);
+    ctx2d.restore();
+  });
+
+  // hazards
+  hazards.forEach(h => {
+    ctx2d.save();
+    const wob = Math.sin(h.wobble) * 4;
+    ctx2d.shadowBlur = 15;
+    ctx2d.shadowColor = HAZ_COLORS[h.type];
+    ctx2d.font = `${h.r * 1.6}px serif`;
+    ctx2d.textAlign = 'center';
+    ctx2d.textBaseline = 'middle';
+    ctx2d.translate(h.x, h.y);
+    ctx2d.rotate(h.wobble * 0.3);
+    ctx2d.fillStyle = HAZ_COLORS[h.type];
+    ctx2d.beginPath();
+    ctx2d.arc(0, 0, h.r, 0, Math.PI*2);
+    ctx2d.globalAlpha = 0.85;
+    ctx2d.fill();
+    ctx2d.globalAlpha = 1;
+    ctx2d.shadowBlur = 0;
+    ctx2d.font = `${h.r * 1.1}px serif`;
+    ctx2d.fillText(HAZ_ICONS[h.type], wob, 1);
+    ctx2d.restore();
+  });
+
+  // particles
+  particles.forEach(p => {
+    ctx2d.save();
+    ctx2d.globalAlpha = p.life;
+    ctx2d.fillStyle = p.color;
+    ctx2d.shadowBlur = 8;
+    ctx2d.shadowColor = p.color;
+    ctx2d.beginPath();
+    ctx2d.arc(p.x, p.y, p.r, 0, Math.PI*2);
+    ctx2d.fill();
+    ctx2d.restore();
+  });
+
+  // player
+  ctx2d.save();
+  if (state.invincible) ctx2d.globalAlpha = 0.5 + Math.sin(Date.now()*0.02)*0.5;
+  ctx2d.shadowBlur = 18;
+  ctx2d.shadowColor = '#1E90FF';
+  // outer
+  ctx2d.beginPath();
+  ctx2d.arc(player.x, player.y, player.r + 4, 0, Math.PI*2);
+  ctx2d.fillStyle = 'rgba(30,144,255,0.2)';
+  ctx2d.fill();
+  // body
+  ctx2d.beginPath();
+  ctx2d.arc(player.x, player.y, player.r, 0, Math.PI*2);
+  const pg = ctx2d.createRadialGradient(player.x-4,player.y-4,2,player.x,player.y,player.r);
+  pg.addColorStop(0,'#80cfff');
+  pg.addColorStop(1,'#1E90FF');
+  ctx2d.fillStyle = pg;
+  ctx2d.fill();
+  ctx2d.shadowBlur = 0;
+  ctx2d.font = '16px serif';
+  ctx2d.textAlign = 'center';
+  ctx2d.textBaseline = 'middle';
+  ctx2d.fillText('🎓', player.x, player.y);
+  ctx2d.restore();
+}
+
+/* ══════════════════════════════════════
+   ROUND OVERLAY
+══════════════════════════════════════ */
+function calcStars(roundScore, timePct) {
+  const orbsFull = state.orbsCollected >= state.orbsTotal;
+  if (orbsFull && timePct > 0.5) return 3;
+  if (orbsFull || roundScore >= 30) return 2;
+  return 1;
+}
+
+function showRoundOverlay(success, failReason='') {
+  cancelAnimationFrame(animFrame);
+  clearInterval(timerInterval);
+  document.getElementById('factPopup').classList.remove('show');
+
+  const timePct = state.timer / 30;
+  const stars = success ? calcStars(state.roundScore, timePct) : 0;
+  const starStr = ['','⭐','⭐⭐','⭐⭐⭐'][stars] || '☆';
+
+  document.getElementById('roundTitle').textContent = success ? `Room ${state.round} Clear! 🎉` : `Room ${state.round} Failed`;
+  document.getElementById('roundSub').textContent = success ? 'You escaped the classroom!' : failReason || 'Better luck next time!';
+  document.getElementById('roundStars').textContent = starStr || '☆';
+  document.getElementById('roundScoreText').textContent = `+${state.roundScore} pts this round`;
+
+  // fact recap
+  const recap = document.getElementById('roundFactRecap');
+  if (state.roundFacts.length > 0) {
+    recap.innerHTML = '<strong style="color:#00D4FF">📚 You learned:</strong><br>' +
+      state.roundFacts.map(f => `<span style="color:${f.color}">${f.emoji}</span> ${f.text}`).join('<br>');
+  } else {
+    recap.innerHTML = '<em style="color:#7A9BB5">No orbs collected this round.</em>';
+  }
+
+  document.getElementById('roundOverlay').classList.add('show');
+  document.getElementById('btnNextRound').textContent = state.round < state.totalRounds ? `Next Room →` : `See Results →`;
+}
+
+document.getElementById('btnNextRound').addEventListener('click', () => {
+  document.getElementById('roundOverlay').classList.remove('show');
+  if (state.round >= state.totalRounds) {
+    endGame(true);
+  } else {
+    state.round++;
+    updateHUD();
+    startRound();
+  }
+});
+
+/* ══════════════════════════════════════
+   END GAME
+══════════════════════════════════════ */
+function endGame(win) {
+  cancelAnimationFrame(animFrame);
+  clearInterval(timerInterval);
+  Audio.stopBg();
+  if (!win) Audio.gameOver(); else Audio.roundClear();
+
+  document.getElementById('roundOverlay').classList.remove('show');
+  document.getElementById('factPopup').classList.remove('show');
+
+  const title = document.getElementById('endTitle');
+  title.textContent = win ? '🏆 ESCAPED!' : '💀 CAUGHT!';
+  title.className = 'end-grade'; // reset
+  title.style.cssText = win
+    ? 'font-family:Fredoka One,cursive;font-size:2.6rem;background:linear-gradient(135deg,#FFD93D,#FF8C42);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text'
+    : 'font-family:Fredoka One,cursive;font-size:2.6rem;color:#FF4D6D';
+
+  document.getElementById('endScore').textContent = state.score + ' pts';
+
+  const totalStars = state.lives > 0 ? (state.score > 400 ? 3 : state.score > 200 ? 2 : 1) : 0;
+  document.getElementById('endStars').textContent = ['☆☆☆','⭐','⭐⭐','⭐⭐⭐'][totalStars];
+
+  const grade = document.getElementById('endGrade');
+  if (state.score >= 500)      { grade.textContent='A+ Scholar 🎓'; grade.className='end-grade A'; }
+  else if (state.score >= 350) { grade.textContent='B Bright Mind 💡'; grade.className='end-grade B'; }
+  else if (state.score >= 180) { grade.textContent='C Keep Going 📝'; grade.className='end-grade C'; }
+  else                          { grade.textContent='F Try Again! 😅'; grade.className='end-grade F'; }
+
+  // facts list
+  const list = document.getElementById('endFactsList');
+  list.innerHTML = '';
+  if (state.learnedFacts.length === 0) {
+    list.innerHTML = '<li style="color:#7A9BB5">No facts collected this game!</li>';
+  } else {
+    state.learnedFacts.forEach(f => {
+      const li = document.createElement('li');
+      li.innerHTML = `<span class="ef-tag" style="color:${f.color}">${f.emoji}</span>${f.text}`;
+      list.appendChild(li);
+    });
+  }
+
+  document.getElementById('endOverlay').classList.add('show');
+}
+
+function resetGame() {
+  state = {
+    screen:'game', round:1, score:0, lives:3, totalRounds:10,
+    timer:30, roundScore:0, orbsCollected:0, orbsTotal:0,
+    learnedFacts:[], roundFacts:[], invincible:false,
+  };
+  usedFactIndices.clear();
+  updateLivesHUD();
+}
+
+/* ══════════════════════════════════════
+   BUTTON WIRING
+══════════════════════════════════════ */
+document.getElementById('btnStart').addEventListener('click', () => {
+  showScreen('');
+  showHUD(true);
+  Audio.startBg();
+  resetGame();
+  startRound();
+});
+
+document.getElementById('btnHow').addEventListener('click', () => showScreen('howScreen'));
+document.getElementById('btnHowBack').addEventListener('click', () => showScreen('startScreen'));
+
+document.getElementById('btnPlayAgain').addEventListener('click', () => {
+  document.getElementById('endOverlay').classList.remove('show');
+  showHUD(true);
+  Audio.startBg();
+  resetGame();
+  startRound();
+});
+
+document.getElementById('btnMainMenu').addEventListener('click', () => {
+  document.getElementById('endOverlay').classList.remove('show');
+  cancelAnimationFrame(animFrame);
+  clearInterval(timerInterval);
+  Audio.stopBg();
+  showHUD(false);
+  showScreen('startScreen');
+});
+
+document.getElementById('muteBtn').addEventListener('click', () => {
+  const muted = Audio.toggleMute();
+  document.getElementById('muteBtn').textContent = muted ? '🔇' : '🔊';
+});
+
+window.addEventListener('keydown', e => {
+  if (e.key === 'm' || e.key === 'M') {
+    document.getElementById('muteBtn').click();
+  }
+});
+
+/* ══════════════════════════════════════
+   STAR BACKGROUND (start screen)
+══════════════════════════════════════ */
+(function makeStars() {
+  const bg = document.getElementById('starsBg');
+  for (let i = 0; i < 90; i++) {
+    const s = document.createElement('div');
+    s.className = 'star-dot';
+    const size = 1 + Math.random() * 2.5;
+    s.style.cssText = `width:${size}px;height:${size}px;top:${Math.random()*100}%;left:${Math.random()*100}%;animation-delay:${Math.random()*3}s;animation-duration:${2+Math.random()*3}s`;
+    bg.appendChild(s);
+  }
+})();
+</script>
+</body>
+</html>
