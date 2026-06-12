@@ -3,7 +3,10 @@
 An educational browser game built with **HTML, CSS, and JavaScript** where players collect knowledge orbs, learn interesting facts, avoid hazards, and escape classrooms across 10 increasingly difficult rooms.
 
 ---
+## Preview Link 
+https://tky2006.github.io/labEscape/
 
+---
 ## 🎮 Game Overview
 
 **Lab Escape** combines learning and arcade-style gameplay. Players control a student character, collect educational knowledge orbs, avoid dangerous hazards, and find the exit before time runs out.
